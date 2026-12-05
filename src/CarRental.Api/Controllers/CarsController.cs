@@ -30,7 +30,9 @@ public class CarsController : ControllerBase
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var filter = new CarFilterDto(status, category, minPrice, maxPrice, page, pageSize);
+
+        return Ok(await _carCatalogService.GetCarsAsync(filter, cancellationToken));
     }
 
     [HttpGet("{id:guid}")]
@@ -41,7 +43,9 @@ public class CarsController : ControllerBase
         Guid id,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        CarDto? car = await _carCatalogService.GetCarByIdAsync(id, cancellationToken);
+
+        return car is null ? NotFound() : Ok(car);
     }
 
     [HttpPost]
@@ -53,7 +57,9 @@ public class CarsController : ControllerBase
         [FromBody] CreateCarDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        CarDto car = await _carCatalogService.AddCarAsync(dto, cancellationToken);
+
+        return CreatedAtAction(nameof(GetCarById), new { id = car.Id }, car);
     }
 
     [HttpPatch("{id:guid}/status")]
@@ -66,6 +72,42 @@ public class CarsController : ControllerBase
         [FromBody] ChangeCarStatusDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        await _carCatalogService.ChangeCarStatusAsync(id, dto.NewStatus, cancellationToken);
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Soft-deletes a car. The car is excluded from listings but remains in the database.
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Manager,Admin")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SoftDeleteCar(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        await _carCatalogService.SoftDeleteCarAsync(id, cancellationToken);
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Restores a previously soft-deleted car.
+    /// </summary>
+    [HttpPost("{id:guid}/restore")]
+    [Authorize(Roles = "Manager,Admin")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RestoreCar(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        await _carCatalogService.RestoreCarAsync(id, cancellationToken);
+
+        return NoContent();
     }
 }

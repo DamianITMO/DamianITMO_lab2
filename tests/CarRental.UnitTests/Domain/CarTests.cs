@@ -9,13 +9,10 @@ public class CarTests
 {
     private const string ValidVin = "1HGCM82633A004352";
 
-    private static Car CreateCar(string? vin = null, CarCategory category = CarCategory.Economy)
-        => new(Guid.NewGuid(), vin ?? ValidVin, "Toyota", "Camry", 2020, category, 50m, 10_000);
-
     [Fact]
     public void Car_ShouldHaveAvailableStatus_WhenCreated()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
 
         car.Status.Should().Be(CarStatus.Available);
     }
@@ -35,6 +32,8 @@ public class CarTests
         car.DailyRate.Should().Be(150m);
         car.Mileage.Should().Be(5_000);
         car.Status.Should().Be(CarStatus.Available);
+        car.IsDeleted.Should().BeFalse();
+        car.DeletedAt.Should().BeNull();
     }
 
     [Theory]
@@ -56,7 +55,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldBeRented_WhenStatusIsAvailable()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
 
         car.Rent();
 
@@ -66,7 +65,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldBeAvailable_WhenCompleteCalledAfterRent()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
         car.Rent();
 
         car.Complete();
@@ -77,7 +76,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldTransitionToMaintenance_WhenSentFromAvailable()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
 
         car.SendToMaintenance();
 
@@ -87,7 +86,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldReturnToAvailable_WhenReturnedFromMaintenance()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
         car.SendToMaintenance();
 
         car.ReturnFromMaintenance();
@@ -98,7 +97,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldThrow_WhenRentCalledOnRentedCar()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
         car.Rent();
 
         Action act = () => car.Rent();
@@ -109,7 +108,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldThrow_WhenCompleteCalledOnAvailableCar()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
 
         Action act = () => car.Complete();
 
@@ -119,7 +118,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldThrow_WhenSendToMaintenanceCalledOnRentedCar()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
         car.Rent();
 
         Action act = () => car.SendToMaintenance();
@@ -130,10 +129,69 @@ public class CarTests
     [Fact]
     public void Car_ShouldThrow_WhenReturnFromMaintenanceCalledOnAvailableCar()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
 
         Action act = () => car.ReturnFromMaintenance();
 
         act.Should().Throw<InvalidOperationException>();
     }
+
+    [Fact]
+    public void SoftDelete_ShouldMarkCarAsDeleted()
+    {
+        Car car = CreateCar();
+
+        car.SoftDelete();
+
+        car.IsDeleted.Should().BeTrue();
+        car.DeletedAt.Should().NotBeNull();
+        car.DeletedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
+    public void SoftDelete_ShouldThrow_WhenCarIsAlreadyDeleted()
+    {
+        Car car = CreateCar();
+        car.SoftDelete();
+
+        Action act = () => car.SoftDelete();
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*already deleted*");
+    }
+
+    [Fact]
+    public void SoftDelete_ShouldThrow_WhenCarIsRented()
+    {
+        Car car = CreateCar();
+        car.Rent();
+
+        Action act = () => car.SoftDelete();
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*currently rented*");
+    }
+
+    [Fact]
+    public void Restore_ShouldClearDeletedFlags()
+    {
+        Car car = CreateCar();
+        car.SoftDelete();
+
+        car.Restore();
+
+        car.IsDeleted.Should().BeFalse();
+        car.DeletedAt.Should().BeNull();
+    }
+
+    [Fact]
+    public void Restore_ShouldThrow_WhenCarIsNotDeleted()
+    {
+        Car car = CreateCar();
+
+        Action act = () => car.Restore();
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*not deleted*");
+    }
+
+    private static Car CreateCar(string? vin = null, CarCategory category = CarCategory.Economy)
+        => new(Guid.NewGuid(), vin ?? ValidVin, "Toyota", "Camry", 2020, category, 50m, 10_000);
 }

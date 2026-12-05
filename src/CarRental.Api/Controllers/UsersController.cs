@@ -25,7 +25,7 @@ public class UsersController : ControllerBase
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        return Ok(await _userManagementService.GetUsersAsync(page, pageSize, cancellationToken));
     }
 
     [HttpPost]
@@ -36,7 +36,9 @@ public class UsersController : ControllerBase
         [FromBody] CreateUserDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        UserDto user = await _userManagementService.CreateUserAsync(dto, cancellationToken);
+
+        return Created(string.Empty, user);
     }
 
     [HttpPost("{id:guid}/roles")]
@@ -48,6 +50,40 @@ public class UsersController : ControllerBase
         [FromBody] AssignRoleDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        await _userManagementService.AssignRoleAsync(id, dto, cancellationToken);
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Soft-deletes a user. The user is excluded from listings but remains in the database.
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SoftDeleteUser(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        await _userManagementService.SoftDeleteUserAsync(id, cancellationToken);
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Restores a previously soft-deleted user.
+    /// </summary>
+    [HttpPost("{id:guid}/restore")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RestoreUser(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        await _userManagementService.RestoreUserAsync(id, cancellationToken);
+
+        return NoContent();
     }
 }

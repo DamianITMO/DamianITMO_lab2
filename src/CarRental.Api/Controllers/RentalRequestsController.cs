@@ -35,7 +35,12 @@ public class RentalRequestsController : ControllerBase
         [FromBody] CreateRentalRequestDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        Guid clientId = _currentUserService.UserId
+            ?? throw new UnauthorizedAccessException("Current user is not authenticated.");
+
+        RentalRequestDto request = await _rentalRequestService.CreateRequestAsync(dto, clientId, cancellationToken);
+
+        return Created(string.Empty, request);
     }
 
     [HttpGet]
@@ -46,7 +51,18 @@ public class RentalRequestsController : ControllerBase
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        Guid currentUserId = _currentUserService.UserId
+            ?? throw new UnauthorizedAccessException("Current user is not authenticated.");
+        bool isManager = _currentUserService.Roles.Contains(nameof(UserRole.Manager))
+            || _currentUserService.Roles.Contains(nameof(UserRole.Admin));
+
+        return Ok(await _rentalRequestService.GetRequestsAsync(
+            currentUserId,
+            isManager,
+            status,
+            page,
+            pageSize,
+            cancellationToken));
     }
 
     [HttpPost("{id:guid}/approve")]
@@ -58,7 +74,9 @@ public class RentalRequestsController : ControllerBase
         Guid id,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        RentalContractDto contract = await _rentalRequestService.ApproveRequestAsync(id, cancellationToken);
+
+        return Ok(contract);
     }
 
     [HttpPost("{id:guid}/reject")]
@@ -71,7 +89,9 @@ public class RentalRequestsController : ControllerBase
         [FromBody] RejectRentalRequestDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        await _rentalRequestService.RejectRequestAsync(id, dto.Reason, cancellationToken);
+
+        return NoContent();
     }
 
     [HttpPost("{id:guid}/complete")]
@@ -84,6 +104,8 @@ public class RentalRequestsController : ControllerBase
         [FromBody] CompleteRentalDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        RentalContractDto contract = await _rentalRequestService.CompleteRentalAsync(id, dto, cancellationToken);
+
+        return Ok(contract);
     }
 }

@@ -25,7 +25,9 @@ public class AuthController : ControllerBase
         [FromBody] LoginDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        AuthResponseDto response = await _authService.LoginAsync(dto, cancellationToken);
+
+        return Ok(response);
     }
 
     [HttpPost("register")]
@@ -36,6 +38,8 @@ public class AuthController : ControllerBase
         [FromBody] RegisterDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        AuthResponseDto response = await _authService.RegisterAsync(dto, cancellationToken);
+
+        return Created(string.Empty, response);
     }
 }
