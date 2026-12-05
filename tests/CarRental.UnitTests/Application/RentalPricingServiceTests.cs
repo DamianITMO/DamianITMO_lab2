@@ -12,17 +12,14 @@ public class RentalPricingServiceTests
 
     private readonly RentalPricingService _service = new();
 
-    private static Car CreateCar(decimal dailyRate)
-        => new(Guid.NewGuid(), ValidVin, "Toyota", "Camry", 2020, CarCategory.Economy, dailyRate, 0);
-
     [Fact]
     public void CalculateBasePrice_ShouldMultiplyDailyRateByDays()
     {
-        var car = CreateCar(100m);
+        Car car = CreateCar(100m);
         var start = new DateOnly(2026, 5, 1);
-        var end   = new DateOnly(2026, 5, 8);
+        var end = new DateOnly(2026, 5, 8);
 
-        var result = _service.CalculateBasePrice(car, start, end);
+        decimal result = _service.CalculateBasePrice(car, start, end);
 
         result.Should().Be(700m);
     }
@@ -32,11 +29,11 @@ public class RentalPricingServiceTests
     [InlineData(200, 5, 1000)]
     public void CalculateBasePrice_ShouldReturnCorrectAmount(decimal dailyRate, int days, decimal expected)
     {
-        var car   = CreateCar(dailyRate);
+        Car car = CreateCar(dailyRate);
         var start = new DateOnly(2026, 5, 1);
-        var end   = start.AddDays(days);
+        DateOnly end = start.AddDays(days);
 
-        var result = _service.CalculateBasePrice(car, start, end);
+        decimal result = _service.CalculateBasePrice(car, start, end);
 
         result.Should().Be(expected);
     }
@@ -44,10 +41,10 @@ public class RentalPricingServiceTests
     [Fact]
     public void CalculateLateFee_ShouldBeZero_WhenReturnedOnTime()
     {
-        var car = CreateCar(100m);
+        Car car = CreateCar(100m);
         var planned = new DateOnly(2026, 5, 10);
 
-        var fee = _service.CalculateLateFee(car, planned, planned);
+        decimal fee = _service.CalculateLateFee(car, planned, planned);
 
         fee.Should().Be(0m);
     }
@@ -55,11 +52,11 @@ public class RentalPricingServiceTests
     [Fact]
     public void CalculateLateFee_ShouldBeZero_WhenReturnedEarly()
     {
-        var car = CreateCar(100m);
+        Car car = CreateCar(100m);
         var planned = new DateOnly(2026, 5, 10);
-        var actual  = new DateOnly(2026, 5, 8);
+        var actual = new DateOnly(2026, 5, 8);
 
-        var fee = _service.CalculateLateFee(car, planned, actual);
+        decimal fee = _service.CalculateLateFee(car, planned, actual);
 
         fee.Should().Be(0m);
     }
@@ -67,11 +64,11 @@ public class RentalPricingServiceTests
     [Fact]
     public void CalculateLateFee_ShouldBePositive_WhenReturnedLate()
     {
-        var car = CreateCar(100m);
+        Car car = CreateCar(100m);
         var planned = new DateOnly(2026, 5, 10);
-        var actual  = new DateOnly(2026, 5, 12);
+        var actual = new DateOnly(2026, 5, 12);
 
-        var fee = _service.CalculateLateFee(car, planned, actual);
+        decimal fee = _service.CalculateLateFee(car, planned, actual);
 
         fee.Should().Be(300m);
     }
@@ -82,11 +79,11 @@ public class RentalPricingServiceTests
     [InlineData(200, 2, 600)]
     public void CalculateLateFee_ShouldApplyMultiplier(decimal dailyRate, int lateDays, decimal expected)
     {
-        var car     = CreateCar(dailyRate);
+        Car car = CreateCar(dailyRate);
         var planned = new DateOnly(2026, 5, 10);
-        var actual  = planned.AddDays(lateDays);
+        DateOnly actual = planned.AddDays(lateDays);
 
-        var fee = _service.CalculateLateFee(car, planned, actual);
+        decimal fee = _service.CalculateLateFee(car, planned, actual);
 
         fee.Should().Be(expected);
     }
@@ -94,7 +91,7 @@ public class RentalPricingServiceTests
     [Fact]
     public void CalculateTotalPrice_ShouldSumAllComponents()
     {
-        var total = _service.CalculateTotalPrice(700m, 300m, 200m);
+        decimal total = _service.CalculateTotalPrice(700m, 300m, 200m);
 
         total.Should().Be(1200m);
     }
@@ -102,8 +99,11 @@ public class RentalPricingServiceTests
     [Fact]
     public void CalculateTotalPrice_ShouldEqualBasePrice_WhenNoFees()
     {
-        var total = _service.CalculateTotalPrice(500m, 0m, 0m);
+        decimal total = _service.CalculateTotalPrice(500m, 0m, 0m);
 
         total.Should().Be(500m);
     }
+
+    private static Car CreateCar(decimal dailyRate)
+        => new(Guid.NewGuid(), ValidVin, "Toyota", "Camry", 2020, CarCategory.Economy, dailyRate, 0);
 }

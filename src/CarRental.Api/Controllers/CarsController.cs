@@ -30,7 +30,9 @@ public class CarsController : ControllerBase
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var filter = new CarFilterDto(status, category, minPrice, maxPrice, page, pageSize);
+
+        return Ok(await _carCatalogService.GetCarsAsync(filter, cancellationToken));
     }
 
     [HttpGet("{id:guid}")]
@@ -41,7 +43,9 @@ public class CarsController : ControllerBase
         Guid id,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        CarDto? car = await _carCatalogService.GetCarByIdAsync(id, cancellationToken);
+
+        return car is null ? NotFound() : Ok(car);
     }
 
     [HttpPost]
@@ -53,7 +57,9 @@ public class CarsController : ControllerBase
         [FromBody] CreateCarDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        CarDto car = await _carCatalogService.AddCarAsync(dto, cancellationToken);
+
+        return CreatedAtAction(nameof(GetCarById), new { id = car.Id }, car);
     }
 
     [HttpPatch("{id:guid}/status")]
@@ -66,6 +72,8 @@ public class CarsController : ControllerBase
         [FromBody] ChangeCarStatusDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        await _carCatalogService.ChangeCarStatusAsync(id, dto.NewStatus, cancellationToken);
+
+        return NoContent();
     }
 }

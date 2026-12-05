@@ -9,13 +9,10 @@ public class CarTests
 {
     private const string ValidVin = "1HGCM82633A004352";
 
-    private static Car CreateCar(string? vin = null, CarCategory category = CarCategory.Economy)
-        => new(Guid.NewGuid(), vin ?? ValidVin, "Toyota", "Camry", 2020, category, 50m, 10_000);
-
     [Fact]
     public void Car_ShouldHaveAvailableStatus_WhenCreated()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
 
         car.Status.Should().Be(CarStatus.Available);
     }
@@ -56,7 +53,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldBeRented_WhenStatusIsAvailable()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
 
         car.Rent();
 
@@ -66,7 +63,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldBeAvailable_WhenCompleteCalledAfterRent()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
         car.Rent();
 
         car.Complete();
@@ -77,7 +74,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldTransitionToMaintenance_WhenSentFromAvailable()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
 
         car.SendToMaintenance();
 
@@ -87,7 +84,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldReturnToAvailable_WhenReturnedFromMaintenance()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
         car.SendToMaintenance();
 
         car.ReturnFromMaintenance();
@@ -98,7 +95,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldThrow_WhenRentCalledOnRentedCar()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
         car.Rent();
 
         Action act = () => car.Rent();
@@ -109,7 +106,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldThrow_WhenCompleteCalledOnAvailableCar()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
 
         Action act = () => car.Complete();
 
@@ -119,7 +116,7 @@ public class CarTests
     [Fact]
     public void Car_ShouldThrow_WhenSendToMaintenanceCalledOnRentedCar()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
         car.Rent();
 
         Action act = () => car.SendToMaintenance();
@@ -130,10 +127,13 @@ public class CarTests
     [Fact]
     public void Car_ShouldThrow_WhenReturnFromMaintenanceCalledOnAvailableCar()
     {
-        var car = CreateCar();
+        Car car = CreateCar();
 
         Action act = () => car.ReturnFromMaintenance();
 
         act.Should().Throw<InvalidOperationException>();
     }
+
+    private static Car CreateCar(string? vin = null, CarCategory category = CarCategory.Economy)
+        => new(Guid.NewGuid(), vin ?? ValidVin, "Toyota", "Camry", 2020, category, 50m, 10_000);
 }

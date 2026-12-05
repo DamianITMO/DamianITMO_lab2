@@ -6,8 +6,6 @@ namespace CarRental.UnitTests.Domain;
 
 public class DateRangeTests
 {
-    private static DateOnly D(int year, int month, int day) => new(year, month, day);
-
     [Fact]
     public void Create_ShouldSucceed_WhenEndDateIsAfterStartDate()
     {
@@ -73,4 +71,6 @@ public class DateRangeTests
 
         r1.Should().NotBe(r2);
     }
+
+    private static DateOnly D(int year, int month, int day) => new(year, month, day);
 }

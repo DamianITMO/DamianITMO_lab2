@@ -9,17 +9,10 @@ public class RentalRequestTests
 {
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
-    private static RentalRequest CreateRequest(DateOnly? start = null, DateOnly? end = null)
-    {
-        var startDate = start ?? Today.AddDays(1);
-        var endDate   = end   ?? Today.AddDays(8);
-        return new RentalRequest(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), startDate, endDate);
-    }
-
     [Fact]
     public void RentalRequest_ShouldBePending_WhenCreated()
     {
-        var request = CreateRequest();
+        RentalRequest request = CreateRequest();
 
         request.Status.Should().Be(RentalRequestStatus.Pending);
     }
@@ -27,10 +20,10 @@ public class RentalRequestTests
     [Fact]
     public void RentalRequest_ShouldSetDates_WhenCreatedWithValidData()
     {
-        var start = Today.AddDays(2);
-        var end   = Today.AddDays(9);
+        DateOnly start = Today.AddDays(2);
+        DateOnly end = Today.AddDays(9);
 
-        var request = CreateRequest(start, end);
+        RentalRequest request = CreateRequest(start, end);
 
         request.StartDate.Should().Be(start);
         request.EndDate.Should().Be(end);
@@ -39,7 +32,7 @@ public class RentalRequestTests
     [Fact]
     public void Approve_ShouldSetApprovedStatus_WhenRequestIsPending()
     {
-        var request = CreateRequest();
+        RentalRequest request = CreateRequest();
 
         request.Approve();
 
@@ -49,7 +42,7 @@ public class RentalRequestTests
     [Fact]
     public void Approve_ShouldThrow_WhenRequestIsAlreadyApproved()
     {
-        var request = CreateRequest();
+        RentalRequest request = CreateRequest();
         request.Approve();
 
         Action act = () => request.Approve();
@@ -60,7 +53,7 @@ public class RentalRequestTests
     [Fact]
     public void Approve_ShouldThrow_WhenRequestIsRejected()
     {
-        var request = CreateRequest();
+        RentalRequest request = CreateRequest();
         request.Reject("тест");
 
         Action act = () => request.Approve();
@@ -71,7 +64,7 @@ public class RentalRequestTests
     [Fact]
     public void Reject_ShouldSetRejectedStatusAndComment_WhenRequestIsPending()
     {
-        var request = CreateRequest();
+        RentalRequest request = CreateRequest();
         const string comment = "Автомобиль недоступен";
 
         request.Reject(comment);
@@ -83,7 +76,7 @@ public class RentalRequestTests
     [Fact]
     public void Reject_ShouldThrow_WhenRequestIsAlreadyApproved()
     {
-        var request = CreateRequest();
+        RentalRequest request = CreateRequest();
         request.Approve();
 
         Action act = () => request.Reject("причина");
@@ -94,7 +87,7 @@ public class RentalRequestTests
     [Fact]
     public void Complete_ShouldSetCompletedStatus_WhenRequestIsApproved()
     {
-        var request = CreateRequest();
+        RentalRequest request = CreateRequest();
         request.Approve();
 
         request.Complete();
@@ -105,7 +98,7 @@ public class RentalRequestTests
     [Fact]
     public void Complete_ShouldThrow_WhenRequestIsPending()
     {
-        var request = CreateRequest();
+        RentalRequest request = CreateRequest();
 
         Action act = () => request.Complete();
 
@@ -115,7 +108,7 @@ public class RentalRequestTests
     [Fact]
     public void Complete_ShouldThrow_WhenRequestIsRejected()
     {
-        var request = CreateRequest();
+        RentalRequest request = CreateRequest();
         request.Reject("отказ");
 
         Action act = () => request.Complete();
@@ -126,7 +119,7 @@ public class RentalRequestTests
     [Fact]
     public void RentalRequest_ShouldThrow_WhenStartDateIsInPast()
     {
-        var pastDate = Today.AddDays(-1);
+        DateOnly pastDate = Today.AddDays(-1);
 
         Action act = () => CreateRequest(pastDate, Today.AddDays(7));
 
@@ -136,8 +129,8 @@ public class RentalRequestTests
     [Fact]
     public void RentalRequest_ShouldThrow_WhenEndDateIsBeforeStartDate()
     {
-        var start = Today.AddDays(5);
-        var end   = Today.AddDays(3);
+        DateOnly start = Today.AddDays(5);
+        DateOnly end = Today.AddDays(3);
 
         Action act = () => CreateRequest(start, end);
 
@@ -147,10 +140,18 @@ public class RentalRequestTests
     [Fact]
     public void RentalRequest_ShouldThrow_WhenEndDateEqualsStartDate()
     {
-        var date = Today.AddDays(5);
+        DateOnly date = Today.AddDays(5);
 
         Action act = () => CreateRequest(date, date);
 
         act.Should().Throw<ArgumentException>();
+    }
+
+    private static RentalRequest CreateRequest(DateOnly? start = null, DateOnly? end = null)
+    {
+        DateOnly startDate = start ?? Today.AddDays(1);
+        DateOnly endDate = end ?? Today.AddDays(8);
+
+        return new RentalRequest(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), startDate, endDate);
     }
 }

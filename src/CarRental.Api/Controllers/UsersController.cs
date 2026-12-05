@@ -25,7 +25,7 @@ public class UsersController : ControllerBase
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        return Ok(await _userManagementService.GetUsersAsync(page, pageSize, cancellationToken));
     }
 
     [HttpPost]
@@ -36,7 +36,9 @@ public class UsersController : ControllerBase
         [FromBody] CreateUserDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        UserDto user = await _userManagementService.CreateUserAsync(dto, cancellationToken);
+
+        return Created(string.Empty, user);
     }
 
     [HttpPost("{id:guid}/roles")]
@@ -48,6 +50,8 @@ public class UsersController : ControllerBase
         [FromBody] AssignRoleDto dto,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        await _userManagementService.AssignRoleAsync(id, dto, cancellationToken);
+
+        return NoContent();
     }
 }
