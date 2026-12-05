@@ -36,6 +36,13 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(256)
             .IsRequired();
 
+        builder.Property(user => user.IsDeleted)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.Property(user => user.DeletedAt)
+            .IsRequired(false);
+
         builder.Navigation(user => user.Roles)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 

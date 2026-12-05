@@ -28,5 +28,8 @@ public class ApplicationDbContext : DbContext
         modelBuilder.ApplyConfiguration(new RoleConfiguration());
         modelBuilder.ApplyConfiguration(new RentalRequestConfiguration());
         modelBuilder.ApplyConfiguration(new RentalContractConfiguration());
+
+        // Soft-delete filter: exclude deleted users from all queries by default.
+        modelBuilder.Entity<User>().HasQueryFilter(user => !user.IsDeleted);
     }
 }

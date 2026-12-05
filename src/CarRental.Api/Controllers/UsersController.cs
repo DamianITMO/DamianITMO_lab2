@@ -54,4 +54,37 @@ public class UsersController : ControllerBase
 
         return NoContent();
     }
+
+    /// <summary>
+    /// Soft-deletes a user. The user is marked as deleted and excluded from lists,
+    /// but remains in the database and can be restored.
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> SoftDeleteUser(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        await _userManagementService.SoftDeleteUserAsync(id, cancellationToken);
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Restores a previously soft-deleted user.
+    /// </summary>
+    [HttpPost("{id:guid}/restore")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RestoreUser(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        await _userManagementService.RestoreUserAsync(id, cancellationToken);
+
+        return NoContent();
+    }
 }

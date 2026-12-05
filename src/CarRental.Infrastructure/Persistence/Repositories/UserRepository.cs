@@ -18,6 +18,12 @@ public class UserRepository : IUserRepository
             .Include(user => user.Roles)
             .FirstOrDefaultAsync(user => user.Id == id, cancellationToken);
 
+    public Task<User?> GetByIdWithRolesIncludingDeletedAsync(Guid id, CancellationToken cancellationToken = default) =>
+        _context.Users
+            .IgnoreQueryFilters()
+            .Include(user => user.Roles)
+            .FirstOrDefaultAsync(user => user.Id == id, cancellationToken);
+
     public Task<User?> GetByUsernameWithRolesAsync(string username, CancellationToken cancellationToken = default) =>
         _context.Users
             .Include(user => user.Roles)

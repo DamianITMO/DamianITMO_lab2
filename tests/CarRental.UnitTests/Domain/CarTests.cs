@@ -32,6 +32,8 @@ public class CarTests
         car.DailyRate.Should().Be(150m);
         car.Mileage.Should().Be(5_000);
         car.Status.Should().Be(CarStatus.Available);
+        car.IsDeleted.Should().BeFalse();
+        car.DeletedAt.Should().BeNull();
     }
 
     [Theory]
@@ -132,6 +134,62 @@ public class CarTests
         Action act = () => car.ReturnFromMaintenance();
 
         act.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void SoftDelete_ShouldMarkCarAsDeleted()
+    {
+        Car car = CreateCar();
+
+        car.SoftDelete();
+
+        car.IsDeleted.Should().BeTrue();
+        car.DeletedAt.Should().NotBeNull();
+        car.DeletedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
+    public void SoftDelete_ShouldThrow_WhenCarIsAlreadyDeleted()
+    {
+        Car car = CreateCar();
+        car.SoftDelete();
+
+        Action act = () => car.SoftDelete();
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*already deleted*");
+    }
+
+    [Fact]
+    public void SoftDelete_ShouldThrow_WhenCarIsRented()
+    {
+        Car car = CreateCar();
+        car.Rent();
+
+        Action act = () => car.SoftDelete();
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*currently rented*");
+    }
+
+    [Fact]
+    public void Restore_ShouldClearDeletedFlags()
+    {
+        Car car = CreateCar();
+        car.SoftDelete();
+
+        car.Restore();
+
+        car.IsDeleted.Should().BeFalse();
+        car.DeletedAt.Should().BeNull();
+    }
+
+    [Fact]
+    public void Restore_ShouldThrow_WhenCarIsNotDeleted()
+    {
+        Car car = CreateCar();
+
+        Action act = () => car.Restore();
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*not deleted*");
     }
 
     private static Car CreateCar(string? vin = null, CarCategory category = CarCategory.Economy)

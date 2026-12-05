@@ -43,6 +43,14 @@ public class CarConfiguration : IEntityTypeConfiguration<Car>
         builder.Property(car => car.DailyRate)
             .HasPrecision(18, 2);
 
+        builder.Property(car => car.IsDeleted)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.Property(car => car.DeletedAt);
+
+        builder.HasIndex(car => car.IsDeleted);
+
         builder.Navigation(car => car.RentalRequests)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
     }

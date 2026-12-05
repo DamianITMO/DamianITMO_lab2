@@ -104,4 +104,26 @@ public class CarCatalogService : ICarCatalogService
         _carRepo.Update(car);
         await _uow.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task SoftDeleteCarAsync(Guid carId, CancellationToken cancellationToken = default)
+    {
+        Car car = await _carRepo.GetByIdIncludingDeletedAsync(carId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Car '{carId}' was not found.");
+
+        car.SoftDelete();
+
+        _carRepo.Update(car);
+        await _uow.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task RestoreCarAsync(Guid carId, CancellationToken cancellationToken = default)
+    {
+        Car car = await _carRepo.GetByIdIncludingDeletedAsync(carId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Car '{carId}' was not found.");
+
+        car.Restore();
+
+        _carRepo.Update(car);
+        await _uow.SaveChangesAsync(cancellationToken);
+    }
 }
