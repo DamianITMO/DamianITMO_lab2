@@ -76,4 +76,38 @@ public class CarsController : ControllerBase
 
         return NoContent();
     }
+
+    /// <summary>
+    /// Soft-deletes a car. The car is excluded from listings but remains in the database.
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Manager,Admin")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SoftDeleteCar(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        await _carCatalogService.SoftDeleteCarAsync(id, cancellationToken);
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Restores a previously soft-deleted car.
+    /// </summary>
+    [HttpPost("{id:guid}/restore")]
+    [Authorize(Roles = "Manager,Admin")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RestoreCar(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        await _carCatalogService.RestoreCarAsync(id, cancellationToken);
+
+        return NoContent();
+    }
 }

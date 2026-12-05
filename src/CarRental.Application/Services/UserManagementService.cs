@@ -95,4 +95,24 @@ public class UserManagementService : IUserManagementService
         _userRepo.Update(user);
         await _uow.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task SoftDeleteUserAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        User user = await _userRepo.GetByIdWithRolesIncludingDeletedAsync(userId, cancellationToken)
+            ?? throw new KeyNotFoundException($"User '{userId}' was not found.");
+
+        user.SoftDelete();
+        _userRepo.Update(user);
+        await _uow.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task RestoreUserAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        User user = await _userRepo.GetByIdWithRolesIncludingDeletedAsync(userId, cancellationToken)
+            ?? throw new KeyNotFoundException($"User '{userId}' was not found.");
+
+        user.Restore();
+        _userRepo.Update(user);
+        await _uow.SaveChangesAsync(cancellationToken);
+    }
 }

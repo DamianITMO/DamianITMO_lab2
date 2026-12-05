@@ -10,4 +10,8 @@ public interface IUserManagementService
     Task AssignRoleAsync(Guid userId, AssignRoleDto dto, CancellationToken cancellationToken = default);
 
     Task<PagedResult<UserDto>> GetUsersAsync(int page, int pageSize, CancellationToken cancellationToken = default);
+
+    Task SoftDeleteUserAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    Task RestoreUserAsync(Guid userId, CancellationToken cancellationToken = default);
 }

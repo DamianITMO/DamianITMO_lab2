@@ -31,6 +31,10 @@ public class Car
 
     public int Mileage { get; private set; }
 
+    public bool IsDeleted { get; private set; }
+
+    public DateTime? DeletedAt { get; private set; }
+
     public IReadOnlyCollection<RentalRequest> RentalRequests => _rentalRequests.AsReadOnly();
 
     public Car(
@@ -102,6 +106,27 @@ public class Car
             throw new InvalidOperationException("Only cars under maintenance can be returned.");
 
         Status = CarStatus.Available;
+    }
+
+    public void SoftDelete()
+    {
+        if (IsDeleted)
+            throw new InvalidOperationException("Car is already deleted.");
+
+        if (Status == CarStatus.Rented)
+            throw new InvalidOperationException("Cannot delete a car that is currently rented.");
+
+        IsDeleted = true;
+        DeletedAt = DateTime.UtcNow;
+    }
+
+    public void Restore()
+    {
+        if (!IsDeleted)
+            throw new InvalidOperationException("Car is not deleted.");
+
+        IsDeleted = false;
+        DeletedAt = null;
     }
 
     private Car() { }

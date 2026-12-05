@@ -16,13 +16,18 @@ public class CarRepository : ICarRepository
     }
 
     public Task<Car?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        _context.Cars.FirstOrDefaultAsync(car => car.Id == id && !car.IsDeleted, cancellationToken);
+
+    public Task<Car?> GetByIdIncludingDeletedAsync(Guid id, CancellationToken cancellationToken = default) =>
         _context.Cars.FirstOrDefaultAsync(car => car.Id == id, cancellationToken);
 
     public Task<Car?> GetByVinAsync(string vin, CancellationToken cancellationToken = default)
     {
         var normalizedVin = Vin.Create(vin);
 
-        return _context.Cars.FirstOrDefaultAsync(car => car.Vin == normalizedVin, cancellationToken);
+        return _context.Cars.FirstOrDefaultAsync(
+            car => car.Vin == normalizedVin && !car.IsDeleted,
+            cancellationToken);
     }
 
     public async Task<(IReadOnlyList<Car> Items, int TotalCount)> GetPagedAsync(
@@ -34,7 +39,7 @@ public class CarRepository : ICarRepository
         int pageSize,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<Car> query = _context.Cars.AsNoTracking();
+        IQueryable<Car> query = _context.Cars.AsNoTracking().Where(car => !car.IsDeleted);
 
         if (status is not null)
             query = query.Where(car => car.Status == status);
@@ -63,6 +68,7 @@ public class CarRepository : ICarRepository
     {
         var normalizedVin = Vin.Create(vin);
 
+        // VIN must remain unique even among soft-deleted cars
         return await _context.Cars.AnyAsync(car => car.Vin == normalizedVin, cancellationToken);
     }
 
