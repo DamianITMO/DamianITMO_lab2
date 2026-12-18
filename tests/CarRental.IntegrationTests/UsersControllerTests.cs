@@ -144,6 +144,80 @@ public class UsersControllerTests : TestBase
     }
 
 
+
+    [Fact]
+    public async Task DeleteUser_Returns204_AndExcludesFromList_WhenAdminSoftDeletes()
+    {
+        var adminToken = await CreateAdminAndGetTokenAsync("admin_soft_del");
+        SetAuthToken(adminToken);
+
+        var created = await (await Client.PostAsJsonAsync("/api/users", ValidCreateUserDto("soft_del_user")))
+            .Content.ReadFromJsonAsync<UserDto>();
+
+        var deleteResponse = await Client.DeleteAsync($"/api/users/{created!.Id}");
+        deleteResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var listResponse = await Client.GetAsync("/api/users");
+        listResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await listResponse.Content.ReadFromJsonAsync<PagedResult<UserDto>>();
+        body!.Items.Should().NotContain(u => u.Id == created.Id);
+    }
+
+    [Fact]
+    public async Task DeleteUser_Returns404_WhenUserDoesNotExist()
+    {
+        var adminToken = await CreateAdminAndGetTokenAsync("admin_del_missing");
+        SetAuthToken(adminToken);
+
+        var response = await Client.DeleteAsync($"/api/users/{Guid.NewGuid()}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task RestoreUser_Returns204_AndIncludesInList_WhenAdminRestores()
+    {
+        var adminToken = await CreateAdminAndGetTokenAsync("admin_restore");
+        SetAuthToken(adminToken);
+
+        var created = await (await Client.PostAsJsonAsync("/api/users", ValidCreateUserDto("restore_user")))
+            .Content.ReadFromJsonAsync<UserDto>();
+
+        await Client.DeleteAsync($"/api/users/{created!.Id}");
+
+        var restoreResponse = await Client.PostAsync($"/api/users/{created.Id}/restore", null);
+        restoreResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var listResponse = await Client.GetAsync("/api/users");
+        var body = await listResponse.Content.ReadFromJsonAsync<PagedResult<UserDto>>();
+        body!.Items.Should().Contain(u => u.Id == created.Id);
+    }
+
+    [Fact]
+    public async Task RestoreUser_Returns404_WhenUserDoesNotExist()
+    {
+        var adminToken = await CreateAdminAndGetTokenAsync("admin_restore_missing");
+        SetAuthToken(adminToken);
+
+        var response = await Client.PostAsync($"/api/users/{Guid.NewGuid()}/restore", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task RestoreUser_Returns400_WhenUserIsNotDeleted()
+    {
+        var adminToken = await CreateAdminAndGetTokenAsync("admin_restore_active");
+        SetAuthToken(adminToken);
+
+        var created = await (await Client.PostAsJsonAsync("/api/users", ValidCreateUserDto("active_user")))
+            .Content.ReadFromJsonAsync<UserDto>();
+
+        var response = await Client.PostAsync($"/api/users/{created!.Id}/restore", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
     private static CreateUserDto ValidCreateUserDto(string username)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);

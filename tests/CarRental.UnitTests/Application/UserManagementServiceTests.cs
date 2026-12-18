@@ -107,4 +107,105 @@ public class UserManagementServiceTests
 
         return user;
     }
+
+    [Fact]
+    public async Task DeleteUserAsync_ShouldSoftDeleteAndSave()
+    {
+        var userRepo = new Mock<IUserRepository>(MockBehavior.Strict);
+        var roleRepo = new Mock<IRoleRepository>(MockBehavior.Strict);
+        var passwordHasher = new Mock<IPasswordHasher>(MockBehavior.Strict);
+        var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
+        Role clientRole = new(Guid.NewGuid(), UserRole.Client);
+        User user = CreateUser("to_delete", clientRole);
+
+        userRepo
+            .Setup(repo => repo.GetByIdWithRolesAsync(user.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
+        userRepo
+            .Setup(repo => repo.Update(user));
+        unitOfWork
+            .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
+
+        var service = new UserManagementService(userRepo.Object, roleRepo.Object, passwordHasher.Object, unitOfWork.Object);
+
+        await service.DeleteUserAsync(user.Id);
+
+        user.IsDeleted.Should().BeTrue();
+        user.DeletedAt.Should().NotBeNull();
+        userRepo.Verify(repo => repo.Update(user), Times.Once);
+        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteUserAsync_ShouldThrow_WhenUserNotFound()
+    {
+        var userRepo = new Mock<IUserRepository>(MockBehavior.Strict);
+        var roleRepo = new Mock<IRoleRepository>(MockBehavior.Strict);
+        var passwordHasher = new Mock<IPasswordHasher>(MockBehavior.Strict);
+        var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
+        var missingId = Guid.NewGuid();
+
+        userRepo
+            .Setup(repo => repo.GetByIdWithRolesAsync(missingId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((User?)null);
+
+        var service = new UserManagementService(userRepo.Object, roleRepo.Object, passwordHasher.Object, unitOfWork.Object);
+
+        Func<Task> act = () => service.DeleteUserAsync(missingId);
+
+        await act.Should().ThrowExactlyAsync<KeyNotFoundException>();
+        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RestoreUserAsync_ShouldRestoreAndSave()
+    {
+        var userRepo = new Mock<IUserRepository>(MockBehavior.Strict);
+        var roleRepo = new Mock<IRoleRepository>(MockBehavior.Strict);
+        var passwordHasher = new Mock<IPasswordHasher>(MockBehavior.Strict);
+        var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
+        Role clientRole = new(Guid.NewGuid(), UserRole.Client);
+        User user = CreateUser("to_restore", clientRole);
+        user.SoftDelete();
+
+        userRepo
+            .Setup(repo => repo.GetByIdIncludingDeletedAsync(user.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
+        userRepo
+            .Setup(repo => repo.Update(user));
+        unitOfWork
+            .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
+
+        var service = new UserManagementService(userRepo.Object, roleRepo.Object, passwordHasher.Object, unitOfWork.Object);
+
+        await service.RestoreUserAsync(user.Id);
+
+        user.IsDeleted.Should().BeFalse();
+        user.DeletedAt.Should().BeNull();
+        userRepo.Verify(repo => repo.Update(user), Times.Once);
+        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task RestoreUserAsync_ShouldThrow_WhenUserNotFound()
+    {
+        var userRepo = new Mock<IUserRepository>(MockBehavior.Strict);
+        var roleRepo = new Mock<IRoleRepository>(MockBehavior.Strict);
+        var passwordHasher = new Mock<IPasswordHasher>(MockBehavior.Strict);
+        var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
+        var missingId = Guid.NewGuid();
+
+        userRepo
+            .Setup(repo => repo.GetByIdIncludingDeletedAsync(missingId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((User?)null);
+
+        var service = new UserManagementService(userRepo.Object, roleRepo.Object, passwordHasher.Object, unitOfWork.Object);
+
+        Func<Task> act = () => service.RestoreUserAsync(missingId);
+
+        await act.Should().ThrowExactlyAsync<KeyNotFoundException>();
+        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
 }

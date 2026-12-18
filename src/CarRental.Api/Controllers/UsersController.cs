@@ -54,4 +54,30 @@ public class UsersController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteUser(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        await _userManagementService.DeleteUserAsync(id, cancellationToken);
+
+        return NoContent();
+    }
+
+    [HttpPost("{id:guid}/restore")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RestoreUser(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        await _userManagementService.RestoreUserAsync(id, cancellationToken);
+
+        return NoContent();
+    }
 }
