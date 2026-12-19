@@ -19,6 +19,7 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<IRentalPricingService, RentalPricingService>();
         services.AddScoped<IRentalEligibilityService, RentalEligibilityService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ISystemSettingsService, SystemSettingsService>();
 
         return services;
     }

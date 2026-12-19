@@ -6,7 +6,7 @@ public interface IRentalPricingService
 {
     decimal CalculateBasePrice(Car car, DateOnly startDate, DateOnly endDate);
 
-    decimal CalculateLateFee(Car car, DateOnly plannedReturnDate, DateOnly actualReturnDate);
+    Task<decimal> CalculateLateFeeAsync(Car car, DateOnly plannedReturnDate, DateOnly actualReturnDate, CancellationToken cancellationToken = default);
 
     decimal CalculateTotalPrice(decimal basePrice, decimal lateFee, decimal damageFee);
 }

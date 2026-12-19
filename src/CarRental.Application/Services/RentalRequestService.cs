@@ -164,7 +164,7 @@ public class RentalRequestService : IRentalRequestService
         RentalContract contract = await _contractRepo.GetByRentalRequestIdAsync(requestId, cancellationToken)
             ?? throw new InvalidOperationException("Rental contract was not created.");
 
-        decimal lateFee = _pricing.CalculateLateFee(request.Car, request.EndDate, dto.ActualReturnDate);
+        decimal lateFee = await _pricing.CalculateLateFeeAsync(request.Car, request.EndDate, dto.ActualReturnDate, cancellationToken);
         contract.Complete(dto.ActualReturnDate, lateFee, dto.DamageFee);
         request.Complete();
 
