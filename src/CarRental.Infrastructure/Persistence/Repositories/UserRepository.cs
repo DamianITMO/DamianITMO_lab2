@@ -45,6 +45,9 @@ public class UserRepository : IUserRepository
     public Task<bool> ExistsByUsernameAsync(string username, CancellationToken cancellationToken = default) =>
         _context.Users.AnyAsync(user => user.Username == username, cancellationToken);
 
+    public Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default) =>
+        _context.Users.AnyAsync(user => user.Email == email, cancellationToken);
+
     public void Add(User user)
     {
         _context.Users.Add(user);

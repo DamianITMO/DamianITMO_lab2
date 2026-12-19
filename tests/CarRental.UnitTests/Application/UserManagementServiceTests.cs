@@ -26,6 +26,9 @@ public class UserManagementServiceTests
         userRepo
             .Setup(repo => repo.ExistsByUsernameAsync(dto.Username, It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
+        userRepo
+            .Setup(repo => repo.ExistsByEmailAsync(dto.Email, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
         roleRepo
             .Setup(repo => repo.GetByRoleTypeAsync(UserRole.Client, It.IsAny<CancellationToken>()))
             .ReturnsAsync(clientRole);

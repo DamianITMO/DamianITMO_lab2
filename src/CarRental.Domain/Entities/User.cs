@@ -22,6 +22,11 @@ public class User
 
     public string Email { get; private set; } = string.Empty;
 
+    /// <summary>
+    /// Gets the security stamp used to invalidate previously issued JWT tokens when credentials change.
+    /// </summary>
+    public string SecurityStamp { get; private set; } = string.Empty;
+
     public IReadOnlyCollection<Role> Roles => _roles.AsReadOnly();
 
     public IReadOnlyCollection<RentalRequest> RentalRequests => _rentalRequests.AsReadOnly();
@@ -73,6 +78,7 @@ public class User
         DateOfBirth = dateOfBirth;
         LicenseDate = licenseDate;
         Email = email.Trim();
+        SecurityStamp = GenerateSecurityStamp();
     }
 
     public int AgeInYears => CalculateCompletedYears(DateOfBirth);
@@ -88,6 +94,39 @@ public class User
 
         _roles.Add(role);
     }
+
+    /// <summary>
+    /// Changes the password hash and regenerates the security stamp so existing sessions become invalid.
+    /// </summary>
+    public void ChangePassword(string newPasswordHash)
+    {
+        if (string.IsNullOrWhiteSpace(newPasswordHash))
+            throw new ArgumentException("Password hash must not be empty.", nameof(newPasswordHash));
+
+        PasswordHash = newPasswordHash;
+        SecurityStamp = GenerateSecurityStamp();
+    }
+
+    /// <summary>
+    /// Changes the email address.
+    /// </summary>
+    public void ChangeEmail(string newEmail)
+    {
+        if (string.IsNullOrWhiteSpace(newEmail))
+            throw new ArgumentException("Email must not be empty.", nameof(newEmail));
+
+        Email = newEmail.Trim();
+    }
+
+    /// <summary>
+    /// Regenerates security stamp (e.g. after sensitive profile changes).
+    /// </summary>
+    public void RegenerateSecurityStamp()
+    {
+        SecurityStamp = GenerateSecurityStamp();
+    }
+
+    private static string GenerateSecurityStamp() => Guid.NewGuid().ToString("N");
 
     private static int CalculateCompletedYears(DateOnly date)
     {

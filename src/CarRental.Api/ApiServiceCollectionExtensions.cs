@@ -1,9 +1,13 @@
 using CarRental.Api.Services;
+using CarRental.Application.Abstractions.Repositories;
 using CarRental.Application.Abstractions.Services;
 using CarRental.Application.Abstractions.UseCases;
 using CarRental.Application.Services;
+using CarRental.Domain.Entities;
+using CarRental.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 using System.Text;
 
 namespace CarRental.Api;
@@ -19,6 +23,7 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<IRentalPricingService, RentalPricingService>();
         services.AddScoped<IRentalEligibilityService, RentalEligibilityService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IAccountService, AccountService>();
 
         return services;
     }
@@ -45,6 +50,37 @@ public static class ApiServiceCollectionExtensions
                     ValidIssuer = jwtIssuer,
                     ValidAudience = jwtAudience,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+                };
+
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        ClaimsPrincipal principal = context.Principal
+                            ?? throw new InvalidOperationException("Principal is missing after token validation.");
+
+                        string? userIdValue = principal.FindFirstValue(ClaimTypes.NameIdentifier)
+                            ?? principal.FindFirstValue("sub");
+                        string? stampFromToken = principal.FindFirstValue(JwtTokenGenerator.SecurityStampClaimType);
+
+                        if (string.IsNullOrEmpty(userIdValue)
+                            || !Guid.TryParse(userIdValue, out Guid userId)
+                            || string.IsNullOrEmpty(stampFromToken))
+                        {
+                            context.Fail("Token is missing required claims.");
+                            return;
+                        }
+
+                        IUserRepository userRepository = context.HttpContext.RequestServices
+                            .GetRequiredService<IUserRepository>();
+
+                        User? user = await userRepository.GetByIdWithRolesAsync(userId, context.HttpContext.RequestAborted);
+                        if (user is null || !string.Equals(user.SecurityStamp, stampFromToken, StringComparison.Ordinal))
+                        {
+                            context.Fail("Token has been invalidated.");
+                            return;
+                        }
+                    },
                 };
             });
 
