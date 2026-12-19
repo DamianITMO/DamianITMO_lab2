@@ -86,6 +86,54 @@ public class CarCatalogServiceTests
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Fact]
+    public async Task ChangeCarNameAsync_ShouldUpdateNameAndSave_WhenCarExists()
+    {
+        var carRepo = new Mock<ICarRepository>(MockBehavior.Strict);
+        var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
+        Car car = CreateCar();
+        var dto = new UpdateCarNameDto("Audi", "A4");
+
+        carRepo
+            .Setup(repo => repo.GetByIdAsync(car.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(car);
+        carRepo
+            .Setup(repo => repo.Update(car));
+        unitOfWork
+            .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
+
+        var service = new CarCatalogService(carRepo.Object, unitOfWork.Object);
+
+        await service.ChangeCarNameAsync(car.Id, dto);
+
+        car.Make.Should().Be("Audi");
+        car.Model.Should().Be("A4");
+        carRepo.Verify(repo => repo.Update(car), Times.Once);
+        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task ChangeCarNameAsync_ShouldThrow_WhenCarNotFound()
+    {
+        var carRepo = new Mock<ICarRepository>(MockBehavior.Strict);
+        var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
+        var carId = Guid.NewGuid();
+        var dto = new UpdateCarNameDto("Audi", "A4");
+
+        carRepo
+            .Setup(repo => repo.GetByIdAsync(carId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Car?)null);
+
+        var service = new CarCatalogService(carRepo.Object, unitOfWork.Object);
+
+        Func<Task> act = () => service.ChangeCarNameAsync(carId, dto);
+
+        await act.Should().ThrowExactlyAsync<KeyNotFoundException>();
+        carRepo.Verify(repo => repo.Update(It.IsAny<Car>()), Times.Never);
+        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     private static Car CreateCar() =>
         new(Guid.NewGuid(), "1HGCM82633A004352", "Toyota", "Camry", 2022, CarCategory.Economy, 80m, 10_000);
 }

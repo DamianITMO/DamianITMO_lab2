@@ -104,4 +104,18 @@ public class CarCatalogService : ICarCatalogService
         _carRepo.Update(car);
         await _uow.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task ChangeCarNameAsync(
+        Guid carId,
+        UpdateCarNameDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        Car car = await _carRepo.GetByIdAsync(carId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Car '{carId}' was not found.");
+
+        car.ChangeName(dto.Make, dto.Model);
+
+        _carRepo.Update(car);
+        await _uow.SaveChangesAsync(cancellationToken);
+    }
 }

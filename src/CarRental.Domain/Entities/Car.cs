@@ -49,8 +49,14 @@ public class Car
         if (string.IsNullOrWhiteSpace(make))
             throw new ArgumentException("Make must not be empty.", nameof(make));
 
+        if (make.Trim().Length > 8)
+            throw new ArgumentException("Make must not be longer than 8 characters.", nameof(make));
+
         if (string.IsNullOrWhiteSpace(model))
             throw new ArgumentException("Model must not be empty.", nameof(model));
+
+        if (model.Trim().Length > 8)
+            throw new ArgumentException("Model must not be longer than 8 characters.", nameof(model));
 
         if (year < 1900)
             throw new ArgumentOutOfRangeException(nameof(year), "Year must be greater than or equal to 1900.");
@@ -102,6 +108,24 @@ public class Car
             throw new InvalidOperationException("Only cars under maintenance can be returned.");
 
         Status = CarStatus.Available;
+    }
+
+    public void ChangeName(string make, string model)
+    {
+        if (string.IsNullOrWhiteSpace(make))
+            throw new ArgumentException("Make must not be empty.", nameof(make));
+
+        if (make.Trim().Length > 8)
+            throw new ArgumentException("Make must not be longer than 8 characters.", nameof(make));
+
+        if (string.IsNullOrWhiteSpace(model))
+            throw new ArgumentException("Model must not be empty.", nameof(model));
+
+        if (model.Trim().Length > 8)
+            throw new ArgumentException("Model must not be longer than 8 characters.", nameof(model));
+
+        Make = make.Trim();
+        Model = model.Trim();
     }
 
     private Car() { }

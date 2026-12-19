@@ -23,11 +23,11 @@ public class CarConfiguration : IEntityTypeConfiguration<Car>
         builder.HasIndex(car => car.Vin).IsUnique();
 
         builder.Property(car => car.Make)
-            .HasMaxLength(100)
+            .HasMaxLength(8)
             .IsRequired();
 
         builder.Property(car => car.Model)
-            .HasMaxLength(100)
+            .HasMaxLength(8)
             .IsRequired();
 
         builder.Property(car => car.Category)
