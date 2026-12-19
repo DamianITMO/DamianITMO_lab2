@@ -136,7 +136,11 @@ public class RentalRequestServiceTests
         var userRepo = new Mock<IUserRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         var eligibility = new RentalEligibilityService();
-        var pricing = new RentalPricingService();
+        var settingsRepo = new Mock<ISystemSettingsRepository>();
+        settingsRepo
+            .Setup(repo => repo.GetAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SystemSettings.CreateDefault());
+        var pricing = new RentalPricingService(settingsRepo.Object);
         var service = new RentalRequestService(
             requestRepo.Object,
             contractRepo.Object,

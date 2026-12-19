@@ -1,7 +1,9 @@
+using CarRental.Application.Abstractions.Repositories;
 using CarRental.Application.Services;
 using CarRental.Domain.Entities;
 using CarRental.Domain.Enums;
 using FluentAssertions;
+using Moq;
 using Xunit;
 
 namespace CarRental.UnitTests.Application;
@@ -10,7 +12,17 @@ public class RentalPricingServiceTests
 {
     private const string ValidVin = "1HGCM82633A004352";
 
-    private readonly RentalPricingService _service = new();
+    private readonly Mock<ISystemSettingsRepository> _settingsRepoMock = new();
+    private readonly RentalPricingService _service;
+
+    public RentalPricingServiceTests()
+    {
+        _settingsRepoMock
+            .Setup(repo => repo.GetAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SystemSettings.CreateDefault());
+
+        _service = new RentalPricingService(_settingsRepoMock.Object);
+    }
 
     [Fact]
     public void CalculateBasePrice_ShouldMultiplyDailyRateByDays()
@@ -39,36 +51,36 @@ public class RentalPricingServiceTests
     }
 
     [Fact]
-    public void CalculateLateFee_ShouldBeZero_WhenReturnedOnTime()
+    public async Task CalculateLateFee_ShouldBeZero_WhenReturnedOnTime()
     {
         Car car = CreateCar(100m);
         var planned = new DateOnly(2026, 5, 10);
 
-        decimal fee = _service.CalculateLateFee(car, planned, planned);
+        decimal fee = await _service.CalculateLateFeeAsync(car, planned, planned);
 
         fee.Should().Be(0m);
     }
 
     [Fact]
-    public void CalculateLateFee_ShouldBeZero_WhenReturnedEarly()
+    public async Task CalculateLateFee_ShouldBeZero_WhenReturnedEarly()
     {
         Car car = CreateCar(100m);
         var planned = new DateOnly(2026, 5, 10);
         var actual = new DateOnly(2026, 5, 8);
 
-        decimal fee = _service.CalculateLateFee(car, planned, actual);
+        decimal fee = await _service.CalculateLateFeeAsync(car, planned, actual);
 
         fee.Should().Be(0m);
     }
 
     [Fact]
-    public void CalculateLateFee_ShouldBePositive_WhenReturnedLate()
+    public async Task CalculateLateFee_ShouldBePositive_WhenReturnedLate()
     {
         Car car = CreateCar(100m);
         var planned = new DateOnly(2026, 5, 10);
         var actual = new DateOnly(2026, 5, 12);
 
-        decimal fee = _service.CalculateLateFee(car, planned, actual);
+        decimal fee = await _service.CalculateLateFeeAsync(car, planned, actual);
 
         fee.Should().Be(300m);
     }
@@ -77,15 +89,31 @@ public class RentalPricingServiceTests
     [InlineData(100, 1, 150)]
     [InlineData(100, 3, 450)]
     [InlineData(200, 2, 600)]
-    public void CalculateLateFee_ShouldApplyMultiplier(decimal dailyRate, int lateDays, decimal expected)
+    public async Task CalculateLateFee_ShouldApplyMultiplier(decimal dailyRate, int lateDays, decimal expected)
     {
         Car car = CreateCar(dailyRate);
         var planned = new DateOnly(2026, 5, 10);
         DateOnly actual = planned.AddDays(lateDays);
 
-        decimal fee = _service.CalculateLateFee(car, planned, actual);
+        decimal fee = await _service.CalculateLateFeeAsync(car, planned, actual);
 
         fee.Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task CalculateLateFee_ShouldUseCustomMultiplier()
+    {
+        _settingsRepoMock
+            .Setup(repo => repo.GetAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SystemSettings(SystemSettings.DefaultId, 2.0m));
+
+        Car car = CreateCar(100m);
+        var planned = new DateOnly(2026, 5, 10);
+        var actual = new DateOnly(2026, 5, 12);
+
+        decimal fee = await _service.CalculateLateFeeAsync(car, planned, actual);
+
+        fee.Should().Be(400m);
     }
 
     [Fact]
