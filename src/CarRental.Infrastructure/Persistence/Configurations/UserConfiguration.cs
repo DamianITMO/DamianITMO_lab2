@@ -36,6 +36,12 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(256)
             .IsRequired();
 
+        builder.HasIndex(user => user.Email).IsUnique();
+
+        builder.Property(user => user.SecurityStamp)
+            .HasMaxLength(64)
+            .IsRequired();
+
         builder.Navigation(user => user.Roles)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 

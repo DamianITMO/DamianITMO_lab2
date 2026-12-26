@@ -60,6 +60,9 @@ public class UserManagementService : IUserManagementService
         if (await _userRepo.ExistsByUsernameAsync(dto.Username, cancellationToken))
             throw new DuplicateUsernameException(dto.Username);
 
+        if (await _userRepo.ExistsByEmailAsync(dto.Email, cancellationToken))
+            throw new DuplicateEmailException(dto.Email);
+
         Role clientRole = await _roleRepo.GetByRoleTypeAsync(UserRole.Client, cancellationToken)
             ?? throw new InvalidOperationException("Client role was not found.");
 

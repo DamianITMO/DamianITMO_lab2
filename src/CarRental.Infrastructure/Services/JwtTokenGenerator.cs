@@ -10,6 +10,8 @@ namespace CarRental.Infrastructure.Services;
 
 public class JwtTokenGenerator : IJwtTokenGenerator
 {
+    public static string SecurityStampClaimType => "security_stamp";
+
     private readonly IConfiguration _configuration;
 
     public JwtTokenGenerator(IConfiguration configuration)
@@ -31,6 +33,7 @@ public class JwtTokenGenerator : IJwtTokenGenerator
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.Username),
+            new(SecurityStampClaimType, user.SecurityStamp),
         };
 
         claims.AddRange(user.Roles.Select(role => new Claim(ClaimTypes.Role, role.Name.ToString())));
