@@ -22,10 +22,26 @@ jobs:
       github.actor != 'renovate[bot]'
 
     steps:
-      - name: Checkout
+      - name: Checkout PR
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      # PR-ветка может не содержать tooling (скрипт добавлен только в main).
+      # Подтягиваем скрипт и инструкции с default branch, если их нет.
+      - name: Ensure review tooling from default branch
+        run: |
+          DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
+          if [ ! -f scripts/ai_review.py ] || [ ! -f .github/review-instructions.md ]; then
+            echo "Review tooling missing on PR head — restoring from origin/${DEFAULT_BRANCH}"
+            git fetch origin "${DEFAULT_BRANCH}" --depth=1
+            mkdir -p scripts .github
+            git checkout "origin/${DEFAULT_BRANCH}" -- scripts/ai_review.py .github/review-instructions.md || {
+              echo "::error::scripts/ai_review.py or .github/review-instructions.md not found on ${DEFAULT_BRANCH}"
+              exit 1
+            }
+          fi
+          ls -la scripts/ai_review.py .github/review-instructions.md
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -41,14 +57,10 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
-          # API key: OpenAI-compatible (OpenAI, Azure, xAI/Grok, etc.)
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          # Optional overrides
           OPENAI_API_BASE: ${{ vars.OPENAI_API_BASE || 'https://api.openai.com/v1' }}
           REVIEW_MODEL: ${{ vars.REVIEW_MODEL || 'gpt-4o-mini' }}
-          # Thresholds (justified in README / report)
           MAX_DIFF_LINES: "800"
           MAX_FILES: "25"
           REVIEW_INSTRUCTIONS: ".github/review-instructions.md"
-        run: |
-          python3 DamianITMO_lab2/scripts/ai_review.py
+        run: python3 scripts/ai_review.py
