@@ -51,4 +51,4 @@ jobs:
           MAX_FILES: "25"
           REVIEW_INSTRUCTIONS: ".github/review-instructions.md"
         run: |
-          python3 scripts/ai_review.py
+          python3 DamianITMO_lab2/scripts/ai_review.py
