@@ -13,4 +13,6 @@ public interface ICarCatalogService
     Task<CarDto> AddCarAsync(CreateCarDto dto, CancellationToken cancellationToken = default);
 
     Task ChangeCarStatusAsync(Guid carId, CarStatus newStatus, CancellationToken cancellationToken = default);
+
+    Task ChangeCarNameAsync(Guid carId, UpdateCarNameDto dto, CancellationToken cancellationToken = default);
 }

@@ -76,4 +76,19 @@ public class CarsController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpPatch("{id:guid}/name")]
+    [Authorize(Roles = "Manager,Admin")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ChangeCarName(
+        Guid id,
+        [FromBody] UpdateCarNameDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        await _carCatalogService.ChangeCarNameAsync(id, dto, cancellationToken);
+
+        return NoContent();
+    }
 }

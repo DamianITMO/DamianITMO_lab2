@@ -134,6 +134,51 @@ public class CarTests
         act.Should().Throw<InvalidOperationException>();
     }
 
+    [Fact]
+    public void ChangeName_ShouldUpdateMakeAndModel_WhenValid()
+    {
+        Car car = CreateCar();
+
+        car.ChangeName("Audi", "A4");
+
+        car.Make.Should().Be("Audi");
+        car.Model.Should().Be("A4");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("TooLongName")]
+    public void ChangeName_ShouldThrow_WhenMakeIsInvalid(string invalidMake)
+    {
+        Car car = CreateCar();
+
+        Action act = () => car.ChangeName(invalidMake, "A4");
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("TooLongMod")]
+    public void ChangeName_ShouldThrow_WhenModelIsInvalid(string invalidModel)
+    {
+        Car car = CreateCar();
+
+        Action act = () => car.ChangeName("Audi", invalidModel);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public void Car_ShouldThrow_WhenMakeLongerThan8Characters()
+    {
+        Action act = () => new Car(Guid.NewGuid(), ValidVin, "TooLongMake", "A4", 2020, CarCategory.Economy, 50m, 10_000);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
     private static Car CreateCar(string? vin = null, CarCategory category = CarCategory.Economy)
         => new(Guid.NewGuid(), vin ?? ValidVin, "Toyota", "Camry", 2020, category, 50m, 10_000);
 }
