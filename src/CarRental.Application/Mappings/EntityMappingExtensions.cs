@@ -17,6 +17,16 @@ public static class EntityMappingExtensions
             car.DailyRate,
             car.Mileage);
 
+    public static CarFeatureDto ToDto(this CarFeature feature) =>
+        new(
+            feature.Id,
+            feature.CarId,
+            feature.Name,
+            feature.Description,
+            feature.IsDeleted,
+            feature.DeletedAt,
+            feature.CreatedAt);
+
     public static UserDto ToDto(this User user) =>
         new(
             user.Id,

@@ -14,6 +14,7 @@ public static class ApiServiceCollectionExtensions
     {
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<ICarCatalogService, CarCatalogService>();
+        services.AddScoped<ICarFeatureService, CarFeatureService>();
         services.AddScoped<IRentalRequestService, RentalRequestService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
         services.AddScoped<IRentalPricingService, RentalPricingService>();
