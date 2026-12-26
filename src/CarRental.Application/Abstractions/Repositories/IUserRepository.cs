@@ -6,6 +6,8 @@ public interface IUserRepository
 {
     Task<User?> GetByIdWithRolesAsync(Guid id, CancellationToken cancellationToken = default);
 
+    Task<User?> GetByIdIncludingDeletedAsync(Guid id, CancellationToken cancellationToken = default);
+
     Task<User?> GetByUsernameWithRolesAsync(string username, CancellationToken cancellationToken = default);
 
     Task<(IReadOnlyList<User> Items, int TotalCount)> GetPagedAsync(
