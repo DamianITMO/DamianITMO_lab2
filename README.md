@@ -192,3 +192,30 @@ dotnet test tests/CarRental.IntegrationTests
 | Реализация Application Services             | 25    |
 | Интеграционные тесты (покрытие ≥ 70%)       | 20    |
 | Юнит-тесты (покрытие ≥ 70%)                 | 10    |
+
+---
+
+## Soft delete: CarFeature
+
+Сущность `CarFeature` (опции автомобиля) поддерживает soft delete.
+
+| Endpoint | Метод | Описание |
+|----------|-------|----------|
+| `/api/car-features/by-car/{carId}` | GET | Активные особенности (без soft-deleted) |
+| `/api/car-features/by-car/{carId}/deleted` | GET | Soft-deleted особенности (Manager/Admin) |
+| `/api/car-features/{id}` | GET | Одна активная особенность |
+| `/api/car-features` | POST | Создать (Manager/Admin) |
+| `/api/car-features/{id}` | PUT | Обновить (Manager/Admin) |
+| `/api/car-features/{id}` | DELETE | Soft delete (Manager/Admin) |
+| `/api/car-features/{id}/restore` | POST | Восстановить (Manager/Admin) |
+
+После добавления сущности примените миграцию:
+
+```bash
+cd src/CarRental.Api
+dotnet ef migrations add AddCarFeatureSoftDelete --project ../CarRental.Infrastructure
+dotnet ef database update --project ../CarRental.Infrastructure
+```
+
+Глобальный query filter `HasQueryFilter(f => !f.IsDeleted)` исключает удалённые записи из обычных запросов.
+Для Restore используется `IgnoreQueryFilters()`.

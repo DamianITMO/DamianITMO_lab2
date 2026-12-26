@@ -25,6 +25,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IRentalRequestRepository, RentalRequestRepository>();
         services.AddScoped<IRentalContractRepository, RentalContractRepository>();
+        services.AddScoped<ICarFeatureRepository, CarFeatureRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
