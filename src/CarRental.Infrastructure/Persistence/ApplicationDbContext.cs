@@ -16,6 +16,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<RentalContract> RentalContracts => Set<RentalContract>();
 
+    public DbSet<CarFeature> CarFeatures => Set<CarFeature>();
+
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
     {
@@ -28,5 +30,6 @@ public class ApplicationDbContext : DbContext
         modelBuilder.ApplyConfiguration(new RoleConfiguration());
         modelBuilder.ApplyConfiguration(new RentalRequestConfiguration());
         modelBuilder.ApplyConfiguration(new RentalContractConfiguration());
+        modelBuilder.ApplyConfiguration(new CarFeatureConfiguration());
     }
 }

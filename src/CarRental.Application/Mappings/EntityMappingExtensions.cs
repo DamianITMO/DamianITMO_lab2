@@ -53,4 +53,14 @@ public static class EntityMappingExtensions
             contract.TotalPrice,
             contract.ActualReturnDate,
             contract.CreatedAt);
+
+    public static CarFeatureDto ToDto(this CarFeature feature) =>
+        new(
+            feature.Id,
+            feature.CarId,
+            feature.Name,
+            feature.Description,
+            feature.IsDeleted,
+            feature.DeletedAt,
+            feature.CreatedAt);
 }
