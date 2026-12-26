@@ -22,6 +22,10 @@ public class User
 
     public string Email { get; private set; } = string.Empty;
 
+    public bool IsDeleted { get; private set; }
+
+    public DateTime? DeletedAt { get; private set; }
+
     public IReadOnlyCollection<Role> Roles => _roles.AsReadOnly();
 
     public IReadOnlyCollection<RentalRequest> RentalRequests => _rentalRequests.AsReadOnly();
@@ -73,6 +77,8 @@ public class User
         DateOfBirth = dateOfBirth;
         LicenseDate = licenseDate;
         Email = email.Trim();
+        IsDeleted = false;
+        DeletedAt = null;
     }
 
     public int AgeInYears => CalculateCompletedYears(DateOfBirth);
@@ -87,6 +93,24 @@ public class User
             throw new InvalidOperationException($"Role '{role.Name}' is already assigned to user '{Username}'.");
 
         _roles.Add(role);
+    }
+
+    public void SoftDelete()
+    {
+        if (IsDeleted)
+            throw new InvalidOperationException($"User '{Username}' is already deleted.");
+
+        IsDeleted = true;
+        DeletedAt = DateTime.UtcNow;
+    }
+
+    public void Restore()
+    {
+        if (!IsDeleted)
+            throw new InvalidOperationException($"User '{Username}' is not deleted.");
+
+        IsDeleted = false;
+        DeletedAt = null;
     }
 
     private static int CalculateCompletedYears(DateOnly date)
